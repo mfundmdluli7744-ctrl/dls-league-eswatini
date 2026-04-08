@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: dls-league-eswatini
+    runtime: python
+    rootDir: .
+    buildCommand: ls -R && pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: FLASK_APP
+        value: app.py
+      - key: PYTHON_VERSION
+        value: 3.10.0

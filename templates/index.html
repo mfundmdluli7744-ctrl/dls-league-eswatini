@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-top: 3rem; margin-bottom: 3rem; text-align: center;">
+    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="DLS Logo" style="width: 180px; height: 180px; object-fit: contain; margin-bottom: 1.5rem; filter: drop-shadow(0 0 20px rgba(255,204,0,0.3));">
+    <h1 style="margin: 0;">DLS League Standings</h1>
+    <p style="color: var(--text-muted);">Track your team's progress across the tiers.</p>
+</div>
+
+<!-- League Tabs -->
+<div style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem;">
+    <button class="btn btn-primary" onclick="showLeague('elite')" id="tab-elite">Elite League</button>
+    <button class="btn btn-outline" onclick="showLeague('pro')" id="tab-pro">Pro League</button>
+</div>
+
+<!-- Elite League Table -->
+<div id="league-elite" class="glass" style="padding: 1rem; overflow-x: auto;">
+    <h3 style="margin-bottom: 1.5rem; text-align: center;">Elite League Standing {{ elite_season.name if elite_season else '' }}</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pos</th>
+                <th>Team</th>
+                <th>P</th>
+                <th>W</th>
+                <th>D</th>
+                <th>L</th>
+                <th>GD</th>
+                <th>Pts</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in elite_standings %}
+            <tr class="{% if loop.index <= 3 %}row-promotion{% elif loop.index >= 18 %}row-relegation{% endif %} {% if stat.player.is_disqualified %}row-disqualified{% endif %}">
+                <td>{{ loop.index }}</td>
+                <td style="font-weight: 600;">
+                    {{ stat.player.team_name }}
+                    {% if stat.player.is_disqualified %}
+                        <span style="color: var(--secondary); font-size: 0.7rem; font-weight: 800; margin-left: 0.5rem;">🚨 DQ</span>
+                    {% endif %}
+                </td>
+                <td>{{ stat.played }}</td>
+                <td>{{ stat.wins }}</td>
+                <td>{{ stat.draws }}</td>
+                <td>{{ stat.losses }}</td>
+                <td>{{ stat.gd }}</td>
+                <td style="font-weight: 800; color: var(--primary);">{{ stat.points }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">No data available for Elite League.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pro League Table -->
+<div id="league-pro" class="glass" style="padding: 1rem; overflow-x: auto; display: none;">
+    <h3 style="margin-bottom: 1.5rem; text-align: center;">Pro League Standing {{ pro_season.name if pro_season else '' }}</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pos</th>
+                <th>Team</th>
+                <th>P</th>
+                <th>W</th>
+                <th>D</th>
+                <th>L</th>
+                <th>GD</th>
+                <th>Pts</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in pro_standings %}
+            <tr class="{% if loop.index <= 3 %}row-promotion{% elif loop.index >= 18 %}row-relegation{% endif %} {% if stat.player.is_disqualified %}row-disqualified{% endif %}">
+                <td>{{ loop.index }}</td>
+                <td style="font-weight: 600;">
+                    {{ stat.player.team_name }}
+                    {% if stat.player.is_disqualified %}
+                        <span style="color: var(--secondary); font-size: 0.7rem; font-weight: 800; margin-left: 0.5rem;">🚨 DQ</span>
+                    {% endif %}
+                </td>
+                <td>{{ stat.played }}</td>
+                <td>{{ stat.wins }}</td>
+                <td>{{ stat.draws }}</td>
+                <td>{{ stat.losses }}</td>
+                <td>{{ stat.gd }}</td>
+                <td style="font-weight: 800; color: var(--primary);">{{ stat.points }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">No data available for Pro League.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Prize Pool Section -->
+<div class="glass" style="margin-top: 3rem; padding: 2.5rem; text-align: center; background: linear-gradient(135deg, rgba(255,204,0,0.1), rgba(0,0,0,0)); border: 1px solid rgba(255,204,0,0.2);">
+    <h2 style="margin-bottom: 2rem;">🏆 Championship Rewards</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+        <div style="padding: 1.5rem; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px solid rgba(255,215,0,0.3);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🥇</div>
+            <h3 style="color: var(--primary);">1st Place</h3>
+            <p style="font-size: 1.5rem; font-weight: 800;">E 100.00</p>
+        </div>
+        <div style="padding: 1.5rem; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px solid rgba(192,192,192,0.3);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🥈</div>
+            <h3 style="color: #c0c0c0;">2nd Place</h3>
+            <p style="font-size: 1.5rem; font-weight: 800;">E 50.00</p>
+        </div>
+        <div style="padding: 1.5rem; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px solid rgba(205,127,50,0.3);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🥉</div>
+            <h3 style="color: #cd7f32;">3rd Place</h3>
+            <p style="font-size: 1.5rem; font-weight: 800;">E 20.00</p>
+        </div>
+    </div>
+    <p style="margin-top: 2rem; color: var(--text-muted); font-size: 0.85rem;">*Prizes are awarded at the end of the season to the top 3 Elite League teams.</p>
+</div>
+
+<script>
+function showLeague(tier) {
+    document.getElementById('league-elite').style.display = tier === 'elite' ? 'block' : 'none';
+    document.getElementById('league-pro').style.display = tier === 'pro' ? 'block' : 'none';
+    
+    document.getElementById('tab-elite').className = tier === 'elite' ? 'btn btn-primary' : 'btn btn-outline';
+    document.getElementById('tab-pro').className = tier === 'pro' ? 'btn btn-primary' : 'btn btn-outline';
+}
+</script>
+{% endblock %}

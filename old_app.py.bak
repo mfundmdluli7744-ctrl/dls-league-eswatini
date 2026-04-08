@@ -1,0 +1,94 @@
+from flask import Flask, render_template, request, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+import itertools
+
+app = Flask(__name__)
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///league.db'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+db = SQLAlchemy(app)
+
+class Player(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100))
+    team = db.Column(db.String(100))
+    points = db.Column(db.Integer, default=0)
+    goals_for = db.Column(db.Integer, default=0)
+    goals_against = db.Column(db.Integer, default=0)
+
+class Match(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    player1_id = db.Column(db.Integer)
+    player2_id = db.Column(db.Integer)
+    score1 = db.Column(db.Integer, default=0)
+    score2 = db.Column(db.Integer, default=0)
+    played = db.Column(db.Boolean, default=False)
+
+@app.route('/')
+def index():
+    players = Player.query.all()
+    return render_template('index.html', players=players)
+
+@app.route('/register', methods=['GET','POST'])
+def register():
+    if request.method == 'POST':
+        p = Player(name=request.form['name'], team=request.form['team'])
+        db.session.add(p)
+        db.session.commit()
+        return redirect('/')
+    return render_template('register.html')
+
+@app.route('/generate_fixtures')
+def generate_fixtures():
+    players = Player.query.all()
+    pairs = list(itertools.combinations(players, 2))
+    for p1, p2 in pairs:
+        match = Match(player1_id=p1.id, player2_id=p2.id)
+        db.session.add(match)
+    db.session.commit()
+    return redirect('/fixtures')
+
+@app.route('/fixtures')
+def fixtures():
+    matches = Match.query.all()
+    players = {p.id: p for p in Player.query.all()}
+    return render_template('fixtures.html', matches=matches, players=players)
+
+@app.route('/result/<int:id>', methods=['POST'])
+def result(id):
+    match = Match.query.get(id)
+    s1 = int(request.form['score1'])
+    s2 = int(request.form['score2'])
+
+    match.score1 = s1
+    match.score2 = s2
+    match.played = True
+
+    p1 = Player.query.get(match.player1_id)
+    p2 = Player.query.get(match.player2_id)
+
+    p1.goals_for += s1
+    p1.goals_against += s2
+    p2.goals_for += s2
+    p2.goals_against += s1
+
+    if s1 > s2:
+        p1.points += 3
+    elif s2 > s1:
+        p2.points += 3
+    else:
+        p1.points += 1
+        p2.points += 1
+
+    db.session.commit()
+    return redirect('/fixtures')
+
+@app.route('/table')
+def table():
+    players = Player.query.order_by(Player.points.desc()).all()
+    return render_template('table.html', players=players)
+
+if __name__ == '__main__':
+    with app.app_context():
+        db.create_all()
+    app.run(debug=True)

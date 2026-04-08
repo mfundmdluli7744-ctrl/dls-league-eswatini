@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-top: 3rem; margin-bottom: 3rem; text-align: center;">
+    <h1>Match Fixtures & Results</h1>
+    <p style="color: var(--text-muted);">Stay updated with the latest action in Eswatini.</p>
+</div>
+
+<!-- Elite League Fixtures -->
+<div class="glass" style="padding: 2rem; margin-bottom: 3rem;">
+    <h2 style="margin-bottom: 2rem; color: var(--primary);">Elite League Fixtures {{ elite_season.name if elite_season else '' }}</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Home Team</th>
+                    <th style="text-align: center; width: 20%;">Score</th>
+                    <th style="width: 30%; text-align: right;">Away Team</th>
+                    <th style="text-align: right; width: 20%;">Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for match in elite_matches %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.03);">
+                    <td style="padding: 1.5rem 1rem;">
+                        <span style="font-weight: 600;">{{ match.home_player.team_name }}</span>
+                    </td>
+                    <td style="text-align: center; font-weight: 800; font-size: 1.5rem; color: var(--primary);">
+                        {% if match.played %}
+                            {{ match.home_score }} - {{ match.away_score }}
+                        {% else %}
+                            VS
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1.5rem 1rem; text-align: right;">
+                        <span style="font-weight: 600;">{{ match.away_player.team_name }}</span>
+                    </td>
+                    <td style="padding: 1.5rem 1rem; text-align: right; color: var(--text-muted); font-size: 0.9rem;">
+                        {{ match.match_date.strftime('%Y-%m-%d') if match.match_date else 'TBD' }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 3rem; color: var(--text-muted);">No Elite fixtures generated yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pro League Fixtures -->
+<div class="glass" style="padding: 2rem;">
+    <h2 style="margin-bottom: 2rem; color: var(--success);">Pro League Fixtures {{ pro_season.name if pro_season else '' }}</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Home Team</th>
+                    <th style="text-align: center; width: 20%;">Score</th>
+                    <th style="width: 30%; text-align: right;">Away Team</th>
+                    <th style="text-align: right; width: 20%;">Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for match in pro_matches %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.03);">
+                    <td style="padding: 1.5rem 1rem;">
+                        <span style="font-weight: 600;">{{ match.home_player.team_name }}</span>
+                    </td>
+                    <td style="text-align: center; font-weight: 800; font-size: 1.5rem; color: var(--success);">
+                        {% if match.played %}
+                            {{ match.home_score }} - {{ match.away_score }}
+                        {% else %}
+                            VS
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1.5rem 1rem; text-align: right;">
+                        <span style="font-weight: 600;">{{ match.away_player.team_name }}</span>
+                    </td>
+                    <td style="padding: 1.5rem 1rem; text-align: right; color: var(--text-muted); font-size: 0.9rem;">
+                        {{ match.match_date.strftime('%Y-%m-%d') if match.match_date else 'TBD' }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 3rem; color: var(--text-muted);">No Pro fixtures generated yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass form-card">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="DLS Logo" style="width: 120px; height: 120px; object-fit: contain; margin-bottom: 1rem;">
+        <h2 style="margin: 0;">Sign In</h2>
+    </div>
+    <form method="POST">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" name="username" placeholder="Enter your username" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" name="password" placeholder="Enter your password" required>
+        </div>
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+        </div>
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <span>Don't have an account? <a href="{{ url_for('main.register') }}" style="color: var(--primary);">Join now</a></span>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<h2>League Table</h2>
+<table border="1">
+<tr><th>Name</th><th>Pts</th><th>GF</th><th>GA</th></tr>
+{% for p in players %}
+<tr>
+<td>{{p.name}}</td>
+<td>{{p.points}}</td>
+<td>{{p.goals_for}}</td>
+<td>{{p.goals_against}}</td>
+</tr>
+{% endfor %}
+</table>

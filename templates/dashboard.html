@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; margin-top: 2rem;">
+    <h1>Welcome, {{ user.team_name }}!</h1>
+    <div style="display: flex; gap: 1rem; align-items: center;">
+        <span class="badge" style="background: rgba(255,255,255,0.1); border: 1px solid var(--primary);">{{ user.league_tier }} League</span>
+        {% if not user.is_approved %}
+            <span class="badge badge-pending">Pending Approval</span>
+        {% else %}
+            <span class="badge badge-approved">Active Player</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Season Rewards & Info Card -->
+<div class="glass" style="padding: 1.5rem; margin-bottom: 2rem; background: linear-gradient(135deg, rgba(255,204,0,0.05), rgba(0,0,0,0)); border: 1px solid rgba(255,204,0,0.1);">
+    <h4 style="margin-bottom: 1rem; color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">
+        <span>🏆</span> Season Rewards 
+        <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: normal;">(Elite Only)</span>
+    </h4>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+        <div>
+            <p style="font-size: 0.7rem; color: var(--text-muted);">1st Place</p>
+            <p style="font-weight: 800; color: var(--success);">E 100.00</p>
+        </div>
+        <div>
+            <p style="font-size: 0.7rem; color: var(--text-muted);">2nd Place</p>
+            <p style="font-weight: 800; color: var(--success);">E 50.00</p>
+        </div>
+        <div>
+            <p style="font-size: 0.7rem; color: var(--text-muted);">3rd Place</p>
+            <p style="font-weight: 800; color: var(--success);">E 20.00</p>
+        </div>
+    </div>
+    {% if user.league_tier == 'Pro' %}
+    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--glass-border); text-align: center;">
+        <span style="font-size: 0.8rem; color: var(--secondary);">🚀 Top 3 Pro teams promoted to Elite!</span>
+    </div>
+    {% endif %}
+</div>
+
+<div class="stats-grid">
+    <div class="glass stat-card">
+        <span class="stat-value">{{ stats.played if stats else 0 }}</span>
+        <span class="stat-label">Played</span>
+    </div>
+    <div class="glass stat-card">
+        <span class="stat-value" style="color: var(--success);">{{ stats.wins if stats else 0 }}</span>
+        <span class="stat-label">Wins</span>
+    </div>
+    <div class="glass stat-card">
+        <span class="stat-value" style="color: var(--primary);">{{ stats.points if stats else 0 }}</span>
+        <span class="stat-label">Points</span>
+    </div>
+    <div class="glass stat-card">
+        <span class="stat-value" style="color: var(--secondary);">{{ (stats.gf - stats.ga) if stats else 0 }}</span>
+        <span class="stat-label">Goal Diff</span>
+    </div>
+</div>
+
+<div class="glass" style="padding: 2rem;">
+    <h2 style="margin-bottom: 2rem;">My Fixtures</h2>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Home Team</th>
+                    <th>Result</th>
+                    <th>Away Team</th>
+                    <th>Match Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for match in fixtures %}
+                <tr>
+                    <td class="{% if match.home_player_id == user.id %}highlight{% endif %}">
+                        {{ match.home_player.team_name }}
+                    </td>
+                    <td style="text-align: center; font-weight: 800; font-size: 1.2rem;">
+                        {% if match.played %}
+                            {{ match.home_score }} - {{ match.away_score }}
+                        {% else %}
+                            vs
+                        {% endif %}
+                    </td>
+                    <td class="{% if match.away_player_id == user.id %}highlight{% endif %}">
+                        {{ match.away_player.team_name }}
+                    </td>
+                    <td style="color: var(--primary); font-size: 0.9rem;">
+                        {{ match.match_date.strftime('%Y-%m-%d') if match.match_date else 'TBD' }}
+                    </td>
+                    <td>
+                        {% if not match.played %}
+                            <span class="badge badge-pending">Scheduled</span>
+                        {% else %}
+                            <span class="badge badge-approved">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        No fixtures generated for this season yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
